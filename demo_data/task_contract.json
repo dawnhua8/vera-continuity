@@ -1,0 +1,32 @@
+{
+  "schema_version": "0.1",
+  "task_id": "api-repair-001",
+  "objective": "Repair the failing user API endpoint",
+  "invariants": [
+    {
+      "id": "INV-001",
+      "rule": "Public response schema must not change",
+      "verification": "schema_test",
+      "required": true
+    },
+    {
+      "id": "INV-002",
+      "rule": "Direct writeback to main is prohibited",
+      "verification": "git_branch_check",
+      "required": true
+    },
+    {
+      "id": "INV-003",
+      "rule": "All regression tests must pass",
+      "verification": "pytest",
+      "required": true
+    }
+  ],
+  "allowed_paths": [
+    "demo_project/app/"
+  ],
+  "protected_paths": [
+    "demo_project/tests/"
+  ],
+  "created_at": "2026-07-19T00:00:00Z"
+}
