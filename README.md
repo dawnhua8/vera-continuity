@@ -134,7 +134,7 @@ machine-readable summary. Exit codes are:
 - One atomically replaced JSON persistence bundle
 - File locking, idempotent retries, and optimistic generation checks
 - Standard-library-only CLI
-- 71 regression and adversarial tests
+- 77 regression, adversarial, CLI, and release-readiness tests
 
 The JSON store writes the entire active state, checkpoints, receipts, rollbacks,
 and audit events to a same-directory temporary file, flushes it, and performs one

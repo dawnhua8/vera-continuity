@@ -133,7 +133,7 @@ def _submission_checks(root: Path) -> list[AuditCheck]:
         "Developer Tools",
         "Codex with GPT-5.6",
         "## Testing instructions",
-        "71 regression and adversarial tests",
+        "77 regression, adversarial, CLI, and release-readiness tests",
     )
     missing = [phrase for phrase in devpost_phrases if phrase not in devpost]
     return [

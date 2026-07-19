@@ -83,7 +83,7 @@ Voiceover:
 “I set the product boundary, invariants, protected paths, and fail-closed rule.
 Codex with GPT-5.6 accelerated the typed models, recovery pipeline, storage,
 CLI, and adversarial tests. I reviewed every executable result and accepted each
-module in a separate commit. The final project has seventy-one tests and no
+module in a separate commit. The final project has seventy-seven tests and no
 third-party dependencies.”
 
 ### 2:15–2:20 — Close

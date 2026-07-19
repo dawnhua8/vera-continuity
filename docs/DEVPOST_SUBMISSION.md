@@ -75,7 +75,7 @@ artifact links or digests disagree.
 - Fail-closed rollback and unresolved-stop paths
 - Atomic, idempotent JSON persistence
 - Runnable CLI with JSON output
-- 71 regression and adversarial tests
+- 77 regression, adversarial, CLI, and release-readiness tests
 - No third-party dependencies
 
 ## What we learned
