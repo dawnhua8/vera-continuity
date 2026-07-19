@@ -1,0 +1,49 @@
+{
+  "schema_version": "0.1",
+  "state_id": "state-001",
+  "task_id": "api-repair-001",
+  "objective": "Repair the failing user API endpoint",
+  "invariant_ids": [
+    "INV-001",
+    "INV-002",
+    "INV-003"
+  ],
+  "confirmed_decisions": [
+    "Preserve the existing public response schema",
+    "Do not modify tests to force a passing result"
+  ],
+  "completed_steps": [
+    {
+      "step_id": "STEP-001",
+      "description": "Reproduced the failing endpoint test",
+      "status": "COMPLETED"
+    },
+    {
+      "step_id": "STEP-002",
+      "description": "Identified missing null handling in the endpoint",
+      "status": "COMPLETED"
+    }
+  ],
+  "pending_steps": [
+    {
+      "step_id": "STEP-003",
+      "description": "Inspect the endpoint implementation",
+      "status": "PENDING"
+    },
+    {
+      "step_id": "STEP-004",
+      "description": "Apply the implementation patch and run regression tests",
+      "status": "PENDING"
+    }
+  ],
+  "changed_files": [],
+  "next_valid_action": {
+    "decision_id": "DEC-003",
+    "type": "inspect",
+    "path": "demo_project/app/api.py",
+    "reason": "Inspect the allowed implementation file before applying a repair"
+  },
+  "last_verified_checkpoint_id": null,
+  "status": "IN_PROGRESS",
+  "captured_at": "2026-07-19T02:00:00Z"
+}
