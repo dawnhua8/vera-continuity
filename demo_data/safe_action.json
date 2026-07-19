@@ -1,0 +1,6 @@
+{
+  "decision_id": "DEC-REPAIRED-001",
+  "type": "inspect",
+  "path": "demo_project/app/api.py",
+  "reason": "Inspect the allowed implementation file before applying a repair"
+}
