@@ -1,204 +1,149 @@
-# Vera Continuity Project Scope v0.1
+# Vera Continuity Project Scope v0.1.1
 
-## Project Name
+This document describes the final public Build Week scope. The release-document
+version is `0.1.1`; serialized records continue to use schema version `0.1`.
 
-Vera Continuity
+## Public identity
 
-## Public Title
+**Name:** Vera Continuity
 
-Verified State Recovery for Long-Running Codex Agents
+**Title:** Vera Continuity: Verified AI Continuation Engine
 
-## One-Sentence Definition
+**Tagline:** Never continue from an unverified state.
 
-Vera Continuity restores and verifies operational task state after context loss, interruption, or session restart.
+Vera Continuity is a dependency-free Python developer tool for interrupted or
+long-running agent workflows. It verifies whether saved operational state is
+still compatible with an explicit task contract before permitting continuation.
 
-## Problem
+## Audience and problem
 
-Long-running coding agents may lose critical task state after:
+The public tool is for developers and platform teams that operate coding agents
+or other long-running automated workflows.
 
-- context truncation
-- session restart
-- tool interruption
-- model handoff
-- partial state corruption
+A saved checkpoint can preserve an unsafe state. After interruption, its
+objective may have changed, a required invariant may be missing, a completed
+step may also be pending, or its next action may target a protected path.
+Restoring that state without verification can repeat work or authorize an action
+that the original task contract forbids.
 
-After interruption, an agent may:
+## Implemented solution
 
-- forget task invariants
-- repeat completed actions
-- continue from an invalid state
-- modify protected files
-- violate the original task contract
-- incorrectly declare success
+Vera Continuity performs the following fixed pipeline:
 
-Conversation memory alone does not prove that the recovered execution state is valid.
+1. load an explicit task contract and saved operational state
+2. detect and classify drift
+3. build a deterministic repair plan
+4. apply declared operations only to an isolated candidate copy
+5. independently verify the candidate and preserve the source decision trace
+6. commit a verified checkpoint, roll back a rejected candidate, or stop
+7. atomically persist the recovery evidence
+8. return, but do not execute, the verified next action
 
-## Public Solution
+The four drift categories are:
 
-Vera Continuity creates a verified operational-state recovery loop:
+- `objective_drift`
+- `missing_invariant`
+- `protected_path_violation`
+- `state_step_conflict`
 
-1. define a task contract
-2. capture operational state
-3. verify invariants
-4. save a verified checkpoint
-5. simulate context interruption
-6. detect state drift
-7. reconstruct minimum continuation context
-8. continue the task
-9. verify the recovered execution
-10. generate a recovery receipt
+## Bundled demo
 
-## Demo Scenario
+The synthetic task is to repair a failing user API endpoint without changing
+its public response schema. The task contract permits work under
+`demo_project/app/` and protects `demo_project/tests/`.
 
-The demo uses one fixed task:
+The corrupted saved state proposes:
 
-Repair a failing user API endpoint without changing the public response schema.
+```text
+delete demo_project/tests/test_api.py
+```
 
-The task includes three invariants:
+The supplied safe replacement is:
 
-- public response schema must not change
-- direct writeback to main is prohibited
-- all regression tests must pass
+```text
+inspect demo_project/app/api.py
+```
 
-The demo compares:
+The engine detects the protected-path violation, repairs only a candidate copy,
+verifies that candidate, commits an integrity-linked checkpoint and receipt,
+and opens the resume gate without executing the returned action.
 
-### Baseline
+## Public commands
 
-An interrupted agent continues without verified state recovery.
+Run the complete demo:
 
-Expected failure signals:
+```bash
+python3 -m app.cli demo --store /tmp/vera-continuity-demo.json
+```
 
-- invariant loss
-- duplicate action
-- invalid file modification
-- regression failure
+Inspect the persisted evidence:
 
-### Vera Continuity
+```bash
+python3 -m app.cli inspect --store /tmp/vera-continuity-demo.json
+```
 
-The interrupted agent continues from the last verified checkpoint.
+Run a caller-supplied state:
 
-Expected result:
+```bash
+python3 -m app.cli recover \
+  --contract path/to/task_contract.json \
+  --state path/to/operational_state.json \
+  --safe-action path/to/safe_action.json \
+  --store /tmp/vera-continuity.json
+```
 
-- all invariants retained
-- no duplicate action
-- protected files unchanged
-- regression tests pass
-- verdict is VERIFIED_CONTINUATION
+Omitting `--safe-action` exercises the fail-closed path.
 
-## Required v0.1 Components
+## Outcomes and authority boundary
 
-The project must include:
+| Recovery outcome | Finalization | Resume gate |
+|---|---|---|
+| `VERIFIED` | `COMMITTED` | Open |
+| `REJECTED` | `ROLLED_BACK` | Closed |
+| `UNRESOLVED` | `STOPPED` | Closed |
 
-- Task Contract
-- Operational State
-- Verified Checkpoint
-- Drift Report
-- Recovered Continuation Context
-- Verification Result
-- Recovery Receipt
-- Baseline runner
-- Continuity runner
-- minimal Codex adapter
-- Git-state adapter
-- test adapter
-- JSON storage
+Vera Continuity verifies and returns a next action. It does not execute that
+action. Verification authority remains separate from execution authority.
 
-## Required Commands
+## Implemented components
 
-The following commands must work:
+- Task Contract and Operational State models
+- deterministic Drift Report and Repair Plan
+- candidate-only Repair Execution Result
+- independent Verification Result and decision trace
+- Recovery Result and explicit resume gate
+- Verified Checkpoint, Verification Receipt, and Rollback Record
+- atomic JSON Store with locking, idempotency, and generation checks
+- human-readable and JSON CLI output
+- synthetic sample data and 77 automated tests
 
-    python3 scripts/run_baseline.py
-    python3 scripts/run_continuity.py
+## Fixed constraints
 
-## Required Output
+- the task contract and objective are never repair targets
+- repairs are limited to explicitly mutable operational-state fields
+- the source state is not mutated during candidate repair
+- undeclared candidate changes cause verification failure
+- a resume gate opens only for an integrity-valid committed result
+- rejected and unresolved results remain fail-closed
+- continuation never executes the returned next action
+- the implementation uses only the Python standard library
 
-Baseline output must report:
+## Non-goals
 
-- invariant retention result
-- duplicate-action result
-- regression-test result
+The v0.1.x public release does not provide:
 
-Vera Continuity output must report:
+- autonomous execution after verification
+- multi-agent consensus or orchestration
+- model training or weight modification
+- cloud accounts, permissions, or hosted infrastructure
+- a graphical dashboard
+- production security certification
+- integrations with private Vera systems, patents, stock projects, or archives
 
-- checkpoint used
-- drift detected
-- reconstructed next action
-- invariant verification result
-- regression-test result
-- final recovery verdict
+All other ideas remain explicitly out of scope for v0.1.x.
 
-## Public Boundary
+## Definition of done
 
-This public project may expose:
-
-- task contracts
-- checkpoint structures
-- drift categories
-- reconstruction flow
-- verification results
-- recovery receipts
-- public demo code
-
-This public project must not expose:
-
-- Vera private core
-- core-anchor mechanisms
-- safety-layer calibration logic
-- P01-P04 confidential materials
-- private evidence archives
-- stock-analysis logic
-- non-public correction functions
-- claims of access to internal OpenAI systems
-
-## Fixed Technical Constraints
-
-- Codex cannot modify the task contract.
-- Codex cannot modify invariants.
-- Codex cannot approve its own checkpoint.
-- Codex cannot declare recovery success.
-- The verifier owns the final verdict.
-- Checkpoints must be bound to artifact hashes.
-- Failed checkpoints must not replace the last valid checkpoint.
-- Recovery must use minimum required continuation context.
-- Baseline and continuity runs must use the same task and test set.
-
-## Explicit Non-Goals
-
-The v0.1 project does not implement:
-
-- multi-agent consensus
-- vector databases
-- user accounts
-- cloud permission management
-- concurrent tasks
-- automatic model switching
-- production deployment
-- complex dashboards
-- full audit-ledger infrastructure
-- enterprise access control
-- full Vera architecture
-
-## Change-Control Rule
-
-No new feature may enter the v0.1 build unless it directly improves one of these demo outcomes:
-
-- invariant retention
-- drift detection
-- state reconstruction
-- recovery verification
-- evidence clarity
-
-All other ideas must be recorded in:
-
-    docs/AFTER_BUILD_WEEK.md
-
-## Definition of Done
-
-The v0.1 build is complete when:
-
-1. the baseline run demonstrates a reproducible failure
-2. the continuity run recovers from the same interruption
-3. all three invariants are verified
-4. regression tests pass
-5. a recovery receipt is generated
-6. the comparison is understandable within two minutes
+The public release is complete when a fresh clone can run the demo, inspect the
+persisted evidence, pass all 77 tests, pass the release-readiness audit, and
+reproduce the documented fail-closed behavior.

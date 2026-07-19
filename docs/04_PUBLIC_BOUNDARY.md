@@ -1,265 +1,153 @@
-# Vera Continuity Public Boundary v0.1
+# Vera Continuity Public Boundary v0.1.1
 
-## Purpose
+This document defines the disclosure boundary for the public Build Week
+repository. Vera Continuity must remain independently understandable and
+runnable without exposing private Vera systems, patent material, confidential
+evidence, or unrelated commercial projects.
 
-This document defines the disclosure boundary for the public Vera Continuity demonstration.
+## Public identity
 
-The Build Week project must remain independently understandable and technically useful without exposing Vera's private architecture, proprietary correction mechanisms, confidential evidence, or protected intellectual property.
+**Project:** Vera Continuity
 
-## Public Project Identity
+**Title:** Vera Continuity: Verified AI Continuation Engine
 
-Public project name:
+**Tagline:** Never continue from an unverified state.
 
-Vera Continuity
+The public project is a local developer tool that verifies saved operational
+state before allowing an interrupted workflow to resume. It makes no claim of
+access to internal model systems or privileged platform controls.
 
-Public description:
+## Publicly disclosable implementation
 
-Verified State Recovery for Long-Running Codex Agents
+The repository and demo may include:
 
-The public project addresses operational continuity after:
+- task-contract and operational-state schemas
+- four deterministic drift categories
+- declarative repair plans and candidate-only execution
+- independent candidate verification and decision traces
+- recovery outcomes and explicit resume-gate decisions
+- checkpoint and receipt SHA-256 integrity linkage
+- rollback and unresolved-stop evidence
+- atomic JSON persistence
+- human-readable and JSON CLI output
+- synthetic demo data, automated tests, and architecture diagrams
+- the documented human–Codex workflow used during Build Week
 
-- context loss
-- session interruption
-- task restart
-- tool handoff
-- partial state corruption
+## Supported public claims
 
-It does not claim access to internal model systems or privileged platform controls.
+The project may state and demonstrate that it:
 
-## Publicly Disclosable Components
+- compares saved state with an explicit task contract
+- detects objective, invariant, path, and step conflicts
+- never repairs the live source state directly
+- rejects undeclared or unsafe candidate changes
+- commits a checkpoint and receipt only after verification
+- rolls back rejected candidates and stops unresolved recoveries
+- links committed state to evidence with SHA-256
+- persists one locked and atomically replaced JSON bundle
+- returns but does not execute a verified next action
 
-The following components may be included in the public repository, demo, documentation, and presentation:
+Claims are limited to the local public implementation and its tests. They are
+not evidence of internal behavior on any third-party platform.
 
-- task contract schema
-- operational state schema
-- invariant definitions
-- checkpoint metadata
-- artifact hashes
-- drift categories
-- state reconstruction flow
-- verification logic
-- recovery receipt format
-- Git-state checks
-- regression-test checks
-- baseline comparison
-- public demo project
-- public Codex adapter interface
-- deterministic JSON storage
-- screenshots of public demo outputs
-- architecture diagrams limited to this repository
+## Demo boundary
 
-## Publicly Disclosable Claims
+The bundled demo is a synthetic software-repair task. Its saved state proposes
+deleting `demo_project/tests/test_api.py`, while the task contract protects the
+test path and permits work only under `demo_project/app/`. The caller supplies a
+safe `inspect demo_project/app/api.py` replacement.
 
-The project may state that it:
+The demo exercises `protected_path_violation`. Automated tests cover
+`objective_drift`, `missing_invariant`, and `state_step_conflict`, together with
+rejected, unresolved, tampered-artifact, rollback, idempotency, and persistence
+failure paths.
 
-- restores minimum operational task state
-- detects selected forms of state drift
-- verifies invariant retention
-- detects duplicate actions
-- validates artifact consistency
-- checks regression results
-- separates agent execution from verification
-- generates an inspectable recovery receipt
+The project does not claim a quantitative comparison with a separate baseline
+runner or execute a repaired next action.
 
-The project may demonstrate that the continuity path performs better than the fixed baseline demo under the same simulated interruption.
-
-## Prohibited Technical Disclosure
+## Prohibited technical disclosure
 
 The public project must not expose or describe:
 
-- Vera private core architecture
-- core-anchor generation
-- core-anchor comparison
-- safety-layer calibration
-- hidden correction functions
-- proprietary recovery weighting
-- private stability algorithms
-- internal behavioral signatures
-- confidential routing logic
-- non-public model control paths
-- private evidence archives
-- protected replay datasets
-- unpublished P01-P04 implementation details
-- patent claim maps
-- confidential prosecution strategy
-- internal source material
-- private experimental logs
-- stock-analysis functions
-- stock-scoring logic
-- stock-data cleaning rules
-- unrelated commercial test systems
+- private Vera core architecture or core-anchor mechanisms
+- private calibration, weighting, correction, or behavioral signatures
+- confidential routing or model-control paths
+- private evidence archives, replay datasets, or experimental logs
+- unpublished P01-P04 implementation details, claim maps, or prosecution plans
+- stock-analysis functions, scoring logic, cleaning rules, or source data
+- credentials, API keys, access tokens, NDA material, or private correspondence
 
-## Prohibited Organizational Claims
+Public code must not import, translate, approximate, or reveal those materials.
 
-The public project must not claim or imply:
+## Prohibited organizational claims
 
-- official OpenAI partnership
-- official OpenAI endorsement
-- internal OpenAI access
-- privileged engineering access
-- permission to modify OpenAI safety systems
-- knowledge of undisclosed OpenAI architecture
-- guaranteed employment consideration
-- guaranteed collaboration
-- guaranteed Build Week selection
-- that Codex represents OpenAI internal engineering behavior
+The project must not claim or imply:
 
-## Naming Restrictions
+- official OpenAI partnership or endorsement
+- internal OpenAI access or undisclosed architecture knowledge
+- privileged engineering or safety-system permissions
+- guaranteed employment, collaboration, selection, or prize outcome
+- that Codex output represents OpenAI internal engineering behavior
 
-Avoid using the following public descriptions:
+## Preferred public vocabulary
 
-- Decision Brain
-- internal OpenAI core
-- model consciousness
-- hidden system access
-- internal anchor access
-- safety bypass
-- guardrail replacement
-- control-plane replacement
-- proprietary OpenAI correction layer
-
-Preferred public terms:
+Use:
 
 - verified operational state
-- task invariant
-- checkpoint
-- state drift
-- clean-state reconstruction
-- continuation context
-- independent verifier
-- recovery receipt
-- artifact validation
-- regression verification
+- task contract and invariant
+- drift finding
+- candidate-only repair
+- independent verification
+- resume gate
+- checkpoint and verification receipt
+- rollback or unresolved stop
+- integrity-linked evidence
 
-## Repository Separation
+Avoid descriptions involving an internal core, hidden access, consciousness,
+safety bypass, guardrail replacement, or control-plane replacement.
 
-The Vera Continuity repository must remain separate from:
+## Repository and data separation
 
-- stock_data_root_probe
-- stock-watchline
-- stock-scoring-v2
-- Vera private repositories
-- patent evidence repositories
-- private archive directories
-- confidential outreach materials
+This repository must remain separate from:
 
-No symbolic link, copied secret, shared runtime output, or imported private module may cross into the public repository.
+- private Vera repositories and archives
+- patent evidence and confidential outreach materials
+- `stock_data_root_probe`, `stock-watchline`, and `stock-scoring-v2`
+- personal email, NDA, legal, or company communication records
+- real user records and non-public model transcripts
 
-## Data Separation
+No symbolic link, copied secret, imported private module, runtime output, or
+confidential hash may cross into the public repository. Only synthetic or
+intentionally public sample data is permitted.
 
-Only synthetic or intentionally public demo data may be used.
-
-The repository must not include:
-
-- personal email records
-- NDA materials
-- patent correspondence
-- private company communications
-- real user records
-- private model transcripts
-- unpublished evidence indexes
-- confidential hashes tied to private archives
-- stock-market source data
-- credentials
-- API keys
-- access tokens
-
-## Code Separation
-
-Public code must be independently implemented for the Build Week demo.
-
-Public modules may implement:
-
-- deterministic state capture
-- JSON validation
-- checkpoint creation
-- SHA-256 hashing
-- simple drift detection
-- minimum-context reconstruction
-- invariant verification
-- receipt generation
-
-Public modules must not import, translate, approximate, or reveal proprietary Vera internals.
-
-## Demo Boundary
-
-The public demo must use one synthetic software-repair task:
-
-Repair a failing user API endpoint without changing the public response schema.
-
-The demo may simulate:
-
-- context loss
-- missing invariant
-- duplicate step
-- artifact mismatch
-- regression failure
-
-The demo must not use confidential real-world incidents.
-
-## Baseline Fairness
-
-The baseline and Vera Continuity paths must use:
-
-- the same task contract
-- the same demo project
-- the same interruption point
-- the same regression tests
-- the same protected paths
-- the same evaluation criteria
-
-The baseline must not be intentionally crippled beyond the stated absence of verified state recovery.
-
-## Evidence Boundary
+## Evidence boundary
 
 Public evidence may include:
 
-- generated JSON records
-- local timestamps
-- artifact hashes for demo files
-- test output
-- Git branch state
-- drift findings
-- recovery verdicts
+- synthetic JSON inputs and generated recovery bundles
+- deterministic findings, plans, verdicts, and decision traces
+- checkpoint, receipt, rollback, and SHA-256 integrity output
+- local test results and release-audit results
+- public Git commit and tag history
 
-Public evidence must not be presented as proof of internal platform behavior beyond the local demo environment.
+Evidence must be described as output of this repository, not proof of internal
+platform behavior or a production security certification.
 
-## Review Before Publication
+## Publication gate
 
-Before publishing or submitting the repository, review:
+Publication is permitted only when:
 
-1. all source files
-2. all documentation
-3. all screenshots
-4. all commit history
-5. all runtime artifacts
-6. all environment files
-7. all logs
-8. all archive files
+- the documented architecture matches the runnable implementation
+- a fresh clone can run the one-command demo and test suite
+- no placeholder, nonexistent command, private path, credential, or secret is present
+- no private Vera, patent, stock, or outreach material is present
+- no unsupported organizational or performance claim is present
+- README, submission copy, video, and links describe the same public product
 
-Search for prohibited terms, credentials, private paths, personal identifiers, patent content, stock-related content, and confidential material.
+If a proposed feature requires private Vera logic, confidential evidence, or
+privileged access, it remains outside this repository.
 
-## Publication Gate
+## Final principle
 
-The repository may be published only when all of the following are true:
-
-- no private Vera mechanism is exposed
-- no P01-P04 confidential content is exposed
-- no stock project content is present
-- no credential is present
-- no private evidence is present
-- no unsupported organizational claim is present
-- the demo is independently reproducible
-- the public architecture matches the documented scope
-
-## Boundary Violation Rule
-
-If a proposed feature requires private Vera logic, confidential evidence, privileged platform access, or unpublished intellectual property, it must not enter the public repository.
-
-Record the idea only in a private, separate planning location.
-
-## Final Principle
-
-Vera Continuity must stand on its own as a public engineering project.
-
-Its value must come from observable architecture, reproducible execution, deterministic verification, and clear recovery evidence—not from claims about Vera's private core.
+Vera Continuity stands on observable architecture, reproducible execution,
+deterministic verification, and inspectable recovery evidence.

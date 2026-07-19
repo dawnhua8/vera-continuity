@@ -25,18 +25,5 @@ htmlcov/
 .env.*
 !.env.example
 
-# Runtime-generated evidence
-runtime/states/*
-runtime/checkpoints/*
-runtime/drift_reports/*
-runtime/recovery_contexts/*
-runtime/verifications/*
-runtime/receipts/*
-
-# Preserve empty runtime directories
-!runtime/states/.gitkeep
-!runtime/checkpoints/.gitkeep
-!runtime/drift_reports/.gitkeep
-!runtime/recovery_contexts/.gitkeep
-!runtime/verifications/.gitkeep
-!runtime/receipts/.gitkeep
+# Runtime-generated recovery bundle
+.vera-continuity/

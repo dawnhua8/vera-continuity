@@ -1,159 +1,134 @@
-# Vera Continuity Architecture v0.1
+# Vera Continuity Architecture v0.1.1
 
-## Purpose
+This document describes the architecture implemented by the public repository.
+The serialized schema version remains `0.1`.
 
-Vera Continuity restores verified operational state for long-running Codex tasks after context loss, interruption, or session restart.
+## Design principle
 
-It restores:
+A saved state is not trusted merely because it is the latest state. Vera
+Continuity compares it with an immutable task contract, repairs only a candidate
+copy, independently verifies the result, and opens the resume gate only after
+finalization evidence passes integrity checks.
 
-- objective
-- invariants
-- confirmed decisions
-- completed steps
-- pending steps
-- artifact state
-- test state
-- next valid action
+## System flow
 
-## Public Boundary
+```mermaid
+flowchart TD
+    A[Task contract and saved state] --> B[Detect drift]
+    B --> C[Build repair plan]
+    C --> D[Apply to candidate copy]
+    D --> E[Independent verification]
+    E --> F{Recovery outcome}
+    F -->|VERIFIED| G[Commit checkpoint and receipt]
+    F -->|REJECTED| H[Rollback]
+    F -->|UNRESOLVED| I[Stop]
+    G --> J[Resume gate open]
+    H --> K[Resume gate closed]
+    I --> K
+```
 
-Included:
+The engine returns the verified next action but never executes it.
 
-- Task Contract
-- Operational State
-- Verified Checkpoint
-- Drift Detection
-- State Reconstruction
-- Verification
-- Recovery Receipt
-- Codex Adapter
+## Component map
 
-Excluded:
+| Component | Canonical module | Responsibility |
+|---|---|---|
+| Task Contract | `app/models/task_contract.py` | Objective, invariants, allowed paths, protected paths |
+| Operational State | `app/models/operational_state.py` | Saved task state and next action |
+| Drift Detector | `app/core/drift_detector.py` | Deterministic drift findings and severity |
+| Repair Planner | `app/core/repair_planner.py` | Declarative, deterministic repair operations |
+| Repair Executor | `app/core/repair_executor.py` | Atomic candidate-only application |
+| Verifier | `app/core/verifier.py` | Independent checks, verdict, and decision trace |
+| Recovery Engine | `app/core/recovery_engine.py` | Phase orchestration and resume outcome |
+| Recovery Finalizer | `app/core/recovery_finalizer.py` | Commit, rollback, or stop |
+| Recovery Artifacts | `app/models/recovery_artifacts.py` | Checkpoint, receipt, rollback, SHA-256 linkage |
+| JSON Store | `app/storage/json_store.py` | Locked, atomic durable bundle |
+| CLI | `app/cli.py` | `demo`, `recover`, and `inspect` interfaces |
 
-- Vera private core
-- core-anchor mechanisms
-- safety-layer calibration
-- P01-P04 materials
-- stock-analysis functions
-- private evidence archives
-- internal OpenAI mechanism assumptions
+## Detection
 
-## Core Flow
+The detector emits findings in a fixed order:
 
-Task Contract
--> Codex Execution
--> Capture Operational State
--> Verify Invariants
--> Create Verified Checkpoint
--> Simulate Context Interruption
--> Detect Drift
--> Reconstruct Minimal Continuation Context
--> Continue Codex Task
--> Verify Recovery
--> Generate Recovery Receipt
+1. `objective_drift`
+2. `missing_invariant`
+3. `protected_path_violation`
+4. `state_step_conflict`
 
-## Core Components
+Objective drift is unrepairable. The remaining categories can be repaired only
+when the planner has sufficient declared evidence and, for an unsafe next
+action, a caller-supplied safe replacement.
 
-### Capture
+## Planning and candidate execution
 
-Creates an Operational State from:
+The planner emits `set`, `append`, `remove`, or `replace` operations against a
+small allowlist of operational-state fields. It never targets the task contract
+or objective.
 
-- task contract
-- Codex output
-- git state
-- test result
+The executor deep-copies the serialized source state, applies all operations to
+that candidate, validates the complete candidate, and returns it only if the
+whole operation set succeeds. A failure rejects the candidate without mutating
+the source.
 
-### Checkpoint
+## Independent verification
 
-Creates a checkpoint only when required invariant checks pass.
+The verifier checks:
 
-Invalid checkpoints are rejected, and the last-known-good checkpoint is retained.
+- source integrity
+- operation accounting
+- contract compatibility
+- continuation safety
+- declared repair scope
+- drift closure
 
-### Drift Detection
+It also preserves both the original decision and the candidate decision. Any
+undeclared mutation, unsafe path, unresolved drift, source change, or operation
+count mismatch prevents a verified result.
 
-The initial version detects:
+## Recovery and finalization
 
-- objective drift
-- invariant loss
-- duplicate action
-- artifact mismatch
+The recovery engine produces one of:
 
-### Reconstruction
+- `VERIFIED`: a continuation state is eligible for finalization
+- `REJECTED`: a candidate existed but failed verification
+- `UNRESOLVED`: a safe repair could not be constructed
 
-Produces the minimum continuation context required to resume the task.
+The finalizer maps those outcomes to:
 
-It does not replay the complete conversation.
+- `COMMITTED`: create a Verified Checkpoint and Verification Receipt
+- `ROLLED_BACK`: restore the source state and record a Rollback Record
+- `STOPPED`: preserve the source state without resumable artifacts
 
-### Verification
+Only an integrity-valid `COMMITTED` result may open the resume gate.
 
-Performs:
+## Integrity and persistence
 
-- contract verification
-- artifact verification
-- regression verification
+The checkpoint stores a SHA-256 digest of canonical JSON for the complete
+verified Operational State. The receipt stores the same digest and links the
+run, source state, committed state, checkpoint, verification evidence, and
+decision trace. A mismatch closes the gate.
 
-Codex cannot approve its own recovery.
+The JSON Store keeps active state, checkpoints, receipts, rollbacks, generation,
+and finalization events in one bundle. It uses a file lock, writes and flushes a
+same-directory temporary file, and replaces the bundle with one atomic
+`os.replace`. Generation checks reject conflicting writers; repeated identical
+finalizations are idempotent.
 
-### Receipt
+## Runtime boundary
 
-Produces one of:
+The default durable bundle is:
 
-- VERIFIED_CONTINUATION
-- RECOVERY_FAILED
-- MANUAL_REVIEW_REQUIRED
+```text
+.vera-continuity/recovery.json
+```
 
-## Control Separation
+Callers may override it with `--store`. Runtime output is not committed to the
+repository.
 
-Codex may:
+## Supported environment
 
-- inspect the bug
-- propose changes
-- generate a patch
-- continue from recovered state
+- Python 3.10 or newer
+- macOS or Linux
+- Python standard library only
 
-Codex may not:
-
-- modify the task contract
-- modify invariants
-- approve checkpoints
-- declare recovery success
-- change verifier verdicts
-- write directly to main
-
-The verifier owns the final decision.
-
-## v0.1 Scope Exclusions
-
-The initial version does not implement:
-
-- multi-agent consensus
-- vector databases
-- user accounts
-- cloud permission management
-- concurrent task orchestration
-- automatic model switching
-- complex UI
-- automatic deployment
-- production-grade security
-
-## Demo Success Criteria
-
-The system must support:
-
-    python3 scripts/run_baseline.py
-    python3 scripts/run_continuity.py
-
-Expected comparison:
-
-Baseline:
-
-- invariant retention fails
-- duplicate action may occur
-- regression tests fail
-
-Vera Continuity:
-
-- all invariants retained
-- no duplicate action
-- regression tests pass
-- final verdict is VERIFIED_CONTINUATION
+The public implementation is a runnable developer tool, not a production
+authorization service or an executor for the returned action.
